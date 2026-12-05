@@ -101,6 +101,7 @@ if (job.search) {
       duration: parseDuration(row.duration),
       play: row.play,
       pubdate: row.pubdate,
+      description: clean(row.description).slice(0, 200),
     }));
 }
 
@@ -119,6 +120,7 @@ for (const item of candidates) {
     search_title: item.title || null,
     author: item.author || null,
     search_duration: item.duration || null,
+    search_description: item.description || null,
     play: item.play || null,
     pubdate: item.pubdate || null,
     status: "error",

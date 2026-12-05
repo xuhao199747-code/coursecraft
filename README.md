@@ -96,7 +96,8 @@ references/source-discovery.md  全网找素材
 references/ingest.md      字幕读取与无字幕处理
 references/distill.md     知识卡写法
 references/coaching.md    讲课与问答
-scripts/ingest.py         采集与转写脚本
+scripts/ingest.py         字幕采集
+scripts/outline.py        逐字稿切段，出骨架
 ```
 
 ## 校验

@@ -94,6 +94,15 @@ printf '{"url":"<url>","out":"/tmp/learn-cache/<id>.json"}' > /tmp/coursecraft-j
 ego-browser nodejs < scripts/bili_subtitles_browser.js
 ```
 
+拿到字幕后不要整篇读。先生成骨架，再按段展开：
+
+```bash
+python3 scripts/outline.py /tmp/learn-cache/<id>.json --out /tmp/learn-cache/<id>.outline.md
+python3 scripts/outline.py /tmp/learn-cache/<id>.json --show 3,7-9
+```
+
+三层：逐字稿（缓存，不读）→ 骨架（先读）→ 知识卡（讲课用）。骨架 14 分钟约 1k tokens，全文约 7.5k。
+
 细节见 [references/ingest.md](references/ingest.md)。脚本只做采集与转写，取舍和提炼仍由你完成。
 
 ## 不做什么

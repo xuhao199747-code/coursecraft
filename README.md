@@ -22,9 +22,12 @@ Multica / Codex 会在新会话中扫描 `~/.agents/skills/`，识别 `SKILL.md`
 
 依赖：
 
+- `trafilatura`（可选，网页正文更干净）：`pip install trafilatura`
+- `markitdown`（可选，读本地 PDF/Word）：`pip install markitdown`
 - `yt-dlp`：`uv tool install yt-dlp`
-- `ffmpeg`：`brew install ffmpeg`
-- `mlx_whisper`：Apple Silicon 本地转写；非 Mac 可换 `faster-whisper`
+- `ffmpeg` / `mlx_whisper`：仅当用户明确同意下载音轨时才需要
+
+上面的可选项都不装也能用：网页走内置提取，本地只读 md/txt/html，视频只读平台字幕。
 
 ## 主提示词只需要三行
 
@@ -96,7 +99,7 @@ git push
 发一个可回溯的版本：
 
 ```bash
-git tag v0.2.0
+git tag v0.8.0
 git push --tags
 ```
 
@@ -113,6 +116,7 @@ references/distill.md     知识卡写法
 references/coaching.md    讲课与问答
 references/audit.md       课程体检
 scripts/ingest.py         字幕采集
+scripts/read_source.py    统一只读入口：按链接/文件类型分派
 scripts/outline.py        逐字稿切段，出骨架
 scripts/bili_subtitles_browser.js  单条链接，走已登录浏览器取 B 站字幕
 scripts/bili_batch.js     批量搜索/批量取字幕，输出覆盖率清单

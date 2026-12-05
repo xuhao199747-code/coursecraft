@@ -3,7 +3,7 @@ name: coursecraft
 description: 把学习主题编排成课程地图，检索并消化全网视频与文章，沉淀成带出处和时间戳的知识卡，再按进度讲课、答疑和复盘。用于系统学一个主题、把一份课程或视频清单变成自己的课、让我讲某一课、或检查学习进度；不用于代写作业，也不用于只总结单篇文章。
 metadata:
   short-description: 课程锻造：视频消化与带练
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # 课程锻造 Coursecraft
@@ -113,7 +113,25 @@ metadata:
 
 ## 素材工具
 
-只用平台字幕，视频和音轨都不下载。没有字幕就换一个视频，不要退化成下载。重复任务用：
+先走统一入口：给它链接或本地文件，它按类型分派，只读不下载：
+
+```bash
+python3 scripts/read_source.py "<url-or-path>" --out-dir /tmp/learn-cache
+```
+
+| 输入 | 走法 |
+|---|---|
+| B 站 | 已登录浏览器取字幕，失败回落 `ingest.py` |
+| YouTube | `youtube_subs.py`，只取字幕 |
+| 网页 | 有 `trafilatura` 用 `trafilatura`，否则内置 `webtext.py` |
+| 本地 md/txt/html | 直接读 |
+| 本地 pdf/docx/pptx | 需要 `markitdown`，没有就返回缺失依赖 |
+
+退出码：0 成功 / 2 失败 / 3 无字幕 / 4 正文太少 / 5 缺依赖。缺依赖只提示安装命令，不自动安装；无字幕直接换素材。
+
+只用平台字幕，视频和音轨都不下载。没有字幕就换一个视频，不要退化成下载。需要更细的控制时再用下面的单项脚本。
+
+单项采集：
 
 ```bash
 python3 scripts/ingest.py "<url>" --out-dir /tmp/learn-cache

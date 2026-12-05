@@ -89,28 +89,32 @@ def extract(raw: str) -> tuple[str, str]:
     return parser.title.strip(), text
 
 
+def fetch_html(url: str) -> str:
+    request = urllib.request.Request(url, headers=HEADERS)
+    try:
+        response = urllib.request.urlopen(request, timeout=30)
+    except (ssl.SSLError, urllib.error.URLError) as error:
+        reason = getattr(error, "reason", error)
+        if not isinstance(reason, ssl.SSLError) and "CERTIFICATE_VERIFY_FAILED" not in str(error):
+            raise
+        response = urllib.request.urlopen(
+            request,
+            timeout=30,
+            context=ssl._create_unverified_context(),
+        )
+    with response:
+        charset = response.headers.get_content_charset() or "utf-8"
+        return response.read().decode(charset, errors="replace")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
     parser.add_argument("--out-dir", default="/tmp/learn-cache")
     args = parser.parse_args()
 
-    request = urllib.request.Request(args.url, headers=HEADERS)
     try:
-        try:
-            response = urllib.request.urlopen(request, timeout=30)
-        except (ssl.SSLError, urllib.error.URLError) as error:
-            reason = getattr(error, "reason", error)
-            if not isinstance(reason, ssl.SSLError) and "CERTIFICATE_VERIFY_FAILED" not in str(error):
-                raise
-            response = urllib.request.urlopen(
-                request,
-                timeout=30,
-                context=ssl._create_unverified_context(),
-            )
-        with response:
-            charset = response.headers.get_content_charset() or "utf-8"
-            raw = response.read().decode(charset, errors="replace")
+        raw = fetch_html(args.url)
     except (urllib.error.URLError, TimeoutError) as error:
         print(json.dumps({"status": "error", "detail": str(error)}, ensure_ascii=False))
         return 2

@@ -24,6 +24,7 @@ outline = load("outline")
 validator = load("validate_course")
 youtube = load("youtube_subs")
 webtext = load("webtext")
+read_source = load("read_source")
 
 
 class OutlineTests(unittest.TestCase):
@@ -148,6 +149,67 @@ class WebtextTests(unittest.TestCase):
         self.assertEqual(title, "标题")
         self.assertIn("第一段。", text)
         self.assertNotIn("var x", text)
+
+
+class ReadSourceTests(unittest.TestCase):
+    def test_detect_routes_by_type(self):
+        self.assertEqual(read_source.detect("https://www.bilibili.com/video/BV1xx411c7mD"), "bilibili")
+        self.assertEqual(read_source.detect("BV1xx411c7mD"), "bilibili")
+        self.assertEqual(read_source.detect("https://youtu.be/jNQXAC9IVRw"), "youtube")
+        self.assertEqual(read_source.detect("https://example.com/post"), "web")
+
+    def test_detect_existing_path_is_file(self):
+        handle = tempfile.NamedTemporaryFile(suffix=".md", delete=False)
+        handle.write(b"# hi")
+        handle.close()
+        self.assertEqual(read_source.detect(handle.name), "file")
+        Path(handle.name).unlink()
+
+    def test_last_json_reads_trailing_object(self):
+        output = "log line\n{\"status\": \"ok\"}\nnoise\n"
+        self.assertEqual(read_source.last_json(output), {"status": "ok"})
+        self.assertIsNone(read_source.last_json("nothing here"))
+
+    def test_read_text_file(self):
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / "笔记.md"
+        source.write_text("# 标题\n\n正文内容。", encoding="utf-8")
+        out_dir = tmp / "out"
+        out_dir.mkdir()
+        result = read_source.read_file(source, out_dir)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["kind"], "text")
+        self.assertEqual(result["title"], "笔记")
+        self.assertEqual(result["chars"], len("# 标题\n\n正文内容。"))
+        self.assertTrue(Path(result["out"]).exists())
+
+    def test_read_html_file(self):
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / "page.html"
+        source.write_text("<html><head><title>页面</title></head><body><p>正文。</p></body></html>", encoding="utf-8")
+        out_dir = tmp / "out"
+        out_dir.mkdir()
+        result = read_source.read_file(source, out_dir)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["title"], "页面")
+        self.assertIn("正文。", result["first"])
+
+    def test_unknown_suffix_is_unsupported(self):
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / "data.bin"
+        source.write_bytes(b"\x00\x01")
+        result = read_source.read_file(source, tmp)
+        self.assertEqual(result["status"], "unsupported")
+
+    def test_doc_without_markitdown_reports_dependency(self):
+        if read_source.available("markitdown"):
+            self.skipTest("markitdown installed")
+        tmp = Path(tempfile.mkdtemp())
+        source = tmp / "paper.pdf"
+        source.write_bytes(b"%PDF-1.4")
+        result = read_source.read_file(source, tmp)
+        self.assertEqual(result["status"], "missing_dependency")
+        self.assertIn("markitdown", result["hint"])
 
 
 if __name__ == "__main__":

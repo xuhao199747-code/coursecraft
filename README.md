@@ -1,0 +1,109 @@
+# Coursecraft · 课程锻造
+
+把「我想学 X」或一份外部课程，变成一条能持续推进的学习流水线：课程地图 → 素材 → 知识卡 → 讲课 → 复盘。
+
+## 它解决什么
+
+- 不靠收藏夹学习：每个知识点最后都落成一张能独立读的知识卡。
+- 不把视频全看一遍：字幕优先，没字幕才下音轨转写，转完即删。
+- 不把讲师的话当事实：知识卡区分事实、观点、推断和未验证。
+- 不只给资料：按进度讲课、答疑、复盘，一次一个点。
+
+## 安装
+
+全局技能目录：
+
+```bash
+git clone https://github.com/xuhao199747-code/coursecraft.git ~/.agents/skills/coursecraft
+```
+
+Multica / Codex 会在新会话中扫描 `~/.agents/skills/`，识别 `SKILL.md` 后即可通过 `$coursecraft` 调用。
+
+依赖：
+
+- `yt-dlp`：`uv tool install yt-dlp`
+- `ffmpeg`：`brew install ffmpeg`
+- `mlx_whisper`：Apple Silicon 本地转写；非 Mac 可换 `faster-whisper`
+
+## 主提示词只需要三行
+
+不要把流程细节写进 Agent 主提示词，交给 Skill：
+
+```text
+你是大王的专属学习教练。
+遇到学习、找视频、讲课、答疑、复盘类请求，先使用 $coursecraft，并遵循它的流程。
+学习目录固定为 /Users/mac/Documents/vibcoding/学习；每次先读 索引.md 和对应主题的 学习计划.md。
+```
+
+只有在 Skill 没被自动触发时，才需要补一句“学习类任务必须先用 `$coursecraft`”。
+
+## 数据放哪
+
+Skill 只放流程和脚本，学习内容不放仓库：
+
+```text
+/Users/mac/Documents/vibcoding/学习/
+  索引.md
+  <主题>/
+    学习计划.md
+    素材库/视频清单.md
+    知识库/<知识点>.md
+```
+
+## 怎么用
+
+```text
+$coursecraft 我想系统学 Agent 架构，先给我排课
+$coursecraft 把这两个视频消化掉，做成知识卡
+$coursecraft 给我讲 Agent 和 Workflow 的区别
+$coursecraft 继续
+```
+
+“给我讲”会直接讲；没有知识卡时先消化再讲，不会用流程说明代替讲课。
+
+## 怎么更新
+
+已安装的机器：
+
+```bash
+git -C ~/.agents/skills/coursecraft pull
+```
+
+修改后提交：
+
+```bash
+cd ~/.agents/skills/coursecraft
+git add -A
+git commit -m "feat: ..."
+git push
+```
+
+发一个可回溯的版本：
+
+```bash
+git tag v0.2.0
+git push --tags
+```
+
+更新后新开一个会话，让 Agent 重新扫描技能。
+
+## 目录
+
+```text
+SKILL.md                  入口与硬规则
+references/curriculum.md  课程编排
+references/source-discovery.md  全网找素材
+references/ingest.md      字幕/音频/转写
+references/distill.md     知识卡写法
+references/coaching.md    讲课与问答
+scripts/ingest.py         采集与转写脚本
+```
+
+## 校验
+
+```bash
+python3 -m py_compile scripts/ingest.py
+python3 scripts/ingest.py --probe "https://www.bilibili.com/video/BV..."
+```
+
+Skill 结构校验使用 `skill-creator` 的 `quick_validate.py`。

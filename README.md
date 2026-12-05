@@ -8,6 +8,7 @@
 - 不把视频全看一遍：只读平台字幕，视频和音轨都不下载；没字幕就换一个视频。
 - 不把讲师的话当事实：知识卡区分事实、观点、推断和未验证。
 - 不只给资料：按进度讲课、答疑、复盘，一次一个点。
+- 不只攒笔记：每个模块要交一件可验收的产出，没有交付物不算学完。
 
 ## 安装
 
@@ -57,7 +58,21 @@ $coursecraft 我想系统学 Agent 架构，先给我排课
 $coursecraft 把这两个视频消化掉，做成知识卡
 $coursecraft 给我讲 Agent 和 Workflow 的区别
 $coursecraft 继续
+$coursecraft 体检，看看整体到哪了
 ```
+
+## 课程结构
+
+```text
+模块（5–8 个能力块）
+  └── 知识点（每个模块 3–6 个，带前置）
+        └── 知识卡（一个知识点一张，能独立读）
+              └── 交付物（一个模块一件，可验收）
+```
+
+`学习计划.md` 顶部有课程台账，一行一个知识点，状态从 `未开始` 走到 `已验收`。台账是“整体到哪了”的唯一入口。
+
+复习记在 `复习.md`：错题、掌握度、下次复习日期，按 1 / 3 / 7 / 21 天推进。
 
 “给我讲”会直接讲；没有知识卡时先消化再讲，不会用流程说明代替讲课。
 
@@ -96,6 +111,7 @@ references/source-discovery.md  全网找素材
 references/ingest.md      字幕读取与无字幕处理
 references/distill.md     知识卡写法
 references/coaching.md    讲课与问答
+references/audit.md       课程体检
 scripts/ingest.py         字幕采集
 scripts/outline.py        逐字稿切段，出骨架
 scripts/bili_subtitles_browser.js  单条链接，走已登录浏览器取 B 站字幕

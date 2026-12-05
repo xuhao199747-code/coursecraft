@@ -98,6 +98,8 @@ references/distill.md     知识卡写法
 references/coaching.md    讲课与问答
 scripts/ingest.py         字幕采集
 scripts/outline.py        逐字稿切段，出骨架
+scripts/bili_subtitles_browser.js  单条链接，走已登录浏览器取 B 站字幕
+scripts/bili_batch.js     批量搜索/批量取字幕，输出覆盖率清单
 ```
 
 ## 校验

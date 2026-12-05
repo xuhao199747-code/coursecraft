@@ -94,6 +94,17 @@ printf '{"url":"<url>","out":"/tmp/learn-cache/<id>.json"}' > /tmp/coursecraft-j
 ego-browser nodejs < scripts/bili_subtitles_browser.js
 ```
 
+一个知识块通常要看好几个候选。批量版一次搜完、一次取完，只回一张清单：
+
+```bash
+printf '{"search":"<关键词>","limit":10,"out_dir":"/tmp/learn-cache"}' > /tmp/coursecraft-batch.json
+ego-browser nodejs < scripts/bili_batch.js
+```
+
+返回里的 `coverage` 是这批候选里有字幕的比例，低于 0.3 就换平台，不要硬凑。`manifest.json` 含每个视频的时长、播放量、发布时间和状态；先读清单，再展开 1–2 个的骨架。也可以把已知链接放进 `{"items":[{"url":"..."}]}` 批量处理。
+
+“值不值得消化”按 [references/source-discovery.md](references/source-discovery.md) 的五道门判断：有字幕、长度合适、有案例/数字/取舍、时效、抽 3 段验信息密度。标题和播放量只用于排序。
+
 拿到字幕后不要整篇读。先生成骨架，再按段展开：
 
 ```bash

@@ -80,6 +80,30 @@ ego-browser nodejs < scripts/bili_subtitles_browser.js
 
 看到这个结果就换视频，不要重试，也不要偷偷加 `--allow-audio`。
 
+### YouTube
+
+只取字幕，不下载媒体：
+
+```bash
+python3 scripts/youtube_subs.py "<url>" --out-dir /tmp/learn-cache
+```
+
+- 优先中文，其次英文；输出与 `ingest.py` 相同的 transcript JSON，可直接接 `outline.py`。
+- 退出码 3 表示这个视频没有可用字幕，按 B 站同样的规则换素材。
+- 需要登录的视频不处理，不绕过权限。
+
+### 公开长文
+
+```bash
+python3 scripts/webtext.py "<url>" --out-dir /tmp/learn-cache
+```
+
+输出 `web-<hash>.json`，正文在 `text` 字段。适合官方文档、博客和多数公开文章。
+
+- 正文少于 200 字返回退出码 4，通常是页面需要 JavaScript 或登录，改用 ego-browser 打开。
+- 长文提炼顺序：标题与结论 → 小节标题 → 每节要点。不要整篇复制进知识卡。
+- 页面里的代码块和表格会变成纯文本，引用时回原文核对。
+
 换视频的动作固定三步：
 
 1. 记下原标题和它缺少的能力点，写进 `素材库/视频清单.md` 的待办。
@@ -125,4 +149,4 @@ yt-dlp -f bestaudio/best -x --audio-format m4a -o "/tmp/learn-cache/%(id)s.%(ext
 
 - 长文：先抽目录和结论，再按小节提炼。
 - 播客：同视频流程；没有画面时更依赖转写，注意区分主持人和嘉宾。
-- 多来源：同一知识块合并成一张卡，冲突单独列。
+- 多来源：同一知识点合并成一张卡，冲突单独列。

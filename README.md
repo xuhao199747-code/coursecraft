@@ -116,13 +116,18 @@ scripts/ingest.py         字幕采集
 scripts/outline.py        逐字稿切段，出骨架
 scripts/bili_subtitles_browser.js  单条链接，走已登录浏览器取 B 站字幕
 scripts/bili_batch.js     批量搜索/批量取字幕，输出覆盖率清单
+scripts/youtube_subs.py   YouTube 只取字幕
+scripts/webtext.py        公开长文抓正文
+scripts/validate_course.py  课程台账与文件结构校验
+scripts/test_scripts.py   离线单元测试
 ```
 
 ## 校验
 
 ```bash
-python3 -m py_compile scripts/ingest.py
-python3 scripts/ingest.py --probe "https://www.bilibili.com/video/BV..."
+python3 scripts/test_scripts.py
+python3 scripts/validate_course.py "/path/to/学习/AI产品经理学习路径"
+python3 -m py_compile scripts/*.py
 ```
 
 Skill 结构校验使用 `skill-creator` 的 `quick_validate.py`。

@@ -3,6 +3,7 @@ name: coursecraft
 description: 把学习主题编排成课程地图，检索并消化全网视频与文章，沉淀成带出处和时间戳的知识卡，再按进度讲课、答疑和复盘。用于系统学一个主题、把一份课程或视频清单变成自己的课、让我讲某一课、或检查学习进度；不用于代写作业，也不用于只总结单篇文章。
 metadata:
   short-description: 课程锻造：视频消化与带练
+  version: "0.7.0"
 ---
 
 # 课程锻造 Coursecraft
@@ -67,7 +68,7 @@ metadata:
 
 讲课固定四段：解决什么问题 → 一个真实案例（注明出处）→ 为什么这样设计、替代方案 → 不这样会怎样。
 
-一次只讲一个知识点。讲完最多一道自测题，只考概念、事实、辨析；方案设计和业务判断不考试。
+一次只讲一个知识点。讲完最多一道自测题；题型、追问和停止信号见 [references/coaching.md](references/coaching.md)。
 
 ## 模块收口
 
@@ -108,14 +109,7 @@ metadata:
 
 ## 写进度
 
-只在三种时候写：一个知识单元讲完、自测有结果、用户说“记一下”。
-
-每次做两件事：
-
-1. 更新台账里对应知识点的状态。
-2. 自测有结果时，往 `复习.md` 记错题、掌握度和下次复习日期。
-
-不抄聊天原文，不按聊天逐条记笔记。
+只在三种时候写：一个知识单元讲完、自测有结果、用户说“记一下”。写什么、写到哪，按 [references/coaching.md](references/coaching.md) 的“讲完记录”执行。
 
 ## 素材工具
 
@@ -136,7 +130,7 @@ printf '{"url":"<url>","out":"/tmp/learn-cache/<id>.json"}' > /tmp/coursecraft-j
 ego-browser nodejs < scripts/bili_subtitles_browser.js
 ```
 
-一个知识块通常要看好几个候选。批量版一次搜完、一次取完，只回一张清单：
+一个知识点通常要看好几个候选。批量版一次搜完、一次取完，只回一张清单：
 
 ```bash
 printf '{"search":"<关键词>","limit":10,"out_dir":"/tmp/learn-cache"}' > /tmp/coursecraft-batch.json
@@ -157,6 +151,26 @@ python3 scripts/outline.py /tmp/learn-cache/<id>.json --show 3,7-9
 三层：逐字稿（缓存，不读）→ 骨架（先读）→ 知识卡（讲课用）。骨架 14 分钟约 1k tokens，全文约 7.5k。
 
 细节见 [references/ingest.md](references/ingest.md)。脚本只做采集与转写，取舍和提炼仍由你完成。
+
+YouTube 和无字幕检测之外的平台：
+
+```bash
+# YouTube：只取字幕，不下载视频
+python3 scripts/youtube_subs.py "<url>" --out-dir /tmp/learn-cache
+
+# 公开长文/官方文档：抓正文，不执行页面脚本
+python3 scripts/webtext.py "<url>" --out-dir /tmp/learn-cache
+```
+
+YouTube 没有字幕返回退出码 3，处理方式同 B 站：换素材。需要登录或强 JavaScript 的页面，改用 ego-browser 打开，再复制正文。
+
+课程整体是否自洽，用校验脚本：
+
+```bash
+python3 scripts/validate_course.py "<主题目录>"
+```
+
+退出码 2 有阻塞，1 只有警告，0 通过。检查项见 [references/audit.md](references/audit.md)。
 
 ## 不做什么
 

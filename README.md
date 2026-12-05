@@ -5,7 +5,7 @@
 ## 它解决什么
 
 - 不靠收藏夹学习：每个知识点最后都落成一张能独立读的知识卡。
-- 不把视频全看一遍：字幕优先，没字幕才下音轨转写，转完即删。
+- 不把视频全看一遍：只读平台字幕，视频和音轨都不下载；没字幕就换一个视频。
 - 不把讲师的话当事实：知识卡区分事实、观点、推断和未验证。
 - 不只给资料：按进度讲课、答疑、复盘，一次一个点。
 
@@ -93,7 +93,7 @@ git push --tags
 SKILL.md                  入口与硬规则
 references/curriculum.md  课程编排
 references/source-discovery.md  全网找素材
-references/ingest.md      字幕/音频/转写
+references/ingest.md      字幕读取与无字幕处理
 references/distill.md     知识卡写法
 references/coaching.md    讲课与问答
 scripts/ingest.py         采集与转写脚本

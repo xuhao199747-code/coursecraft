@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Download a video's subtitles or audio and produce a timestamped transcript.
+"""Read a video's subtitles and produce a timestamped transcript.
 
-Subtitles are preferred. If none exist, the audio is downloaded with yt-dlp and
-transcribed locally with mlx_whisper.
+Default policy: never touch the media stream. Subtitles only. If the video has
+no subtitles, exit with status 3 and tell the caller to pick another video.
+Downloading the audio track is opt-in via --allow-audio.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import ssl
@@ -31,6 +33,7 @@ BILI_HEADERS = {
 BILI_VIEW = "https://api.bilibili.com/x/web-interface/view"
 BILI_PLAYER = "https://api.bilibili.com/x/player/wbi/v2"
 BILI_NAV = "https://api.bilibili.com/x/web-interface/nav"
+_COOKIE = ""
 MIXIN_KEY_ENC_TAB = [
     46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35,
     27, 43, 5, 49, 33, 9, 42, 19, 29, 28, 14, 39, 12, 38, 41, 13,
@@ -48,7 +51,7 @@ def find_ytdlp() -> str | None:
 
 
 def http_json(url: str, headers: dict | None = None, timeout: int = 20):
-    request = urllib.request.Request(url, headers=headers or BILI_HEADERS)
+    request = urllib.request.Request(url, headers=headers or bili_headers())
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read().decode("utf-8"))
@@ -71,6 +74,13 @@ def sign_wbi(params: dict, img_key: str, sub_key: str) -> dict:
     query = urllib.parse.urlencode(params)
     params["w_rid"] = hashlib.md5((query + mixin_key).encode()).hexdigest()
     return params
+
+
+def bili_headers() -> dict:
+    headers = dict(BILI_HEADERS)
+    if _COOKIE:
+        headers["Cookie"] = _COOKIE
+    return headers
 
 
 def bilibili_subtitles(url: str) -> tuple[list[dict] | None, str | None]:
@@ -256,7 +266,18 @@ def main() -> int:
     )
     parser.add_argument("--language", default=None)
     parser.add_argument("--cookies-from-browser", default=None)
+    parser.add_argument(
+        "--sessdata",
+        default=os.environ.get("BILI_SESSDATA"),
+        help="Bilibili SESSDATA cookie; without it most AI subtitles are hidden",
+    )
     parser.add_argument("--no-subs", action="store_true")
+    parser.add_argument(
+        "--allow-audio",
+        action="store_true",
+        help="fall back to downloading the audio track when no subtitles exist "
+        "(off by default: no media download)",
+    )
     parser.add_argument(
         "--keep-audio",
         action="store_true",
@@ -273,6 +294,10 @@ def main() -> int:
         help="only check whether Bilibili subtitles are available",
     )
     args = parser.parse_args()
+
+    global _COOKIE
+    if args.sessdata:
+        _COOKIE = f"SESSDATA={args.sessdata}"
 
     out_dir = Path(args.out_dir).expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -304,8 +329,6 @@ def main() -> int:
         if not args.url:
             parser.error("provide a URL or --audio")
         ytdlp = find_ytdlp()
-        if not ytdlp:
-            raise SystemExit("yt-dlp not found; run: uv tool install yt-dlp")
         slug = slug_for(args.url)
         cached = out_dir / f"{slug}.json"
         if cached.exists() and not args.force:
@@ -319,15 +342,32 @@ def main() -> int:
         if segments:
             source = "bilibili-subtitle"
             audio = None
-        else:
-            subtitle = None if args.no_subs else try_subtitles(
-                ytdlp, args.url, out_dir, slug
-            )
+        elif not args.no_subs and ytdlp:
+            subtitle = try_subtitles(ytdlp, args.url, out_dir, slug)
         if subtitle:
             segments = parse_srt(subtitle)
             source = "subtitle"
             audio = None
+        elif not segments and not args.allow_audio:
+            print(
+                json.dumps(
+                    {
+                        "status": "no_subtitles",
+                        "url": args.url,
+                        "title": title,
+                        "action": "pick_another_video",
+                        "hint": "该视频没有可用字幕。按默认策略不下载媒体，换一个有字幕的视频。",
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            return 3
         elif not segments:
+            if not ytdlp:
+                raise SystemExit(
+                    "no subtitles, and yt-dlp is missing; install it or pick "
+                    "another video (uv tool install yt-dlp)"
+                )
             audio = download_audio(
                 ytdlp, args.url, out_dir, slug, args.cookies_from_browser
             )

@@ -77,11 +77,15 @@ metadata:
 
 ## 素材工具
 
-优先用平台字幕；没有字幕再下载音频转写。重复任务用：
+只用平台字幕，视频和音轨都不下载。没有字幕就换一个视频，不要退化成下载。重复任务用：
 
 ```bash
 python3 scripts/ingest.py "<url>" --out-dir /tmp/learn-cache
 ```
+
+脚本在没有字幕时返回退出码 3 和 `{"status":"no_subtitles"}`，此时直接换素材。下载音轨只有 `--allow-audio`，且必须在用户明确同意后才用。
+
+B 站的 AI 字幕需要登录态：先确认 `BILI_SESSDATA` 或 `--sessdata` 可用，再判定一个视频"没有字幕"。没登录时几乎所有视频都会显示无字幕。
 
 细节见 [references/ingest.md](references/ingest.md)。脚本只做采集与转写，取舍和提炼仍由你完成。
 

@@ -87,6 +87,13 @@ python3 scripts/ingest.py "<url>" --out-dir /tmp/learn-cache
 
 B 站的 AI 字幕需要登录态：先确认 `BILI_SESSDATA` 或 `--sessdata` 可用，再判定一个视频"没有字幕"。没登录时几乎所有视频都会显示无字幕。
 
+没有 cookie 时，用已登录的浏览器会话取字幕，同样不下载媒体：
+
+```bash
+printf '{"url":"<url>","out":"/tmp/learn-cache/<id>.json"}' > /tmp/coursecraft-job.json
+ego-browser nodejs < scripts/bili_subtitles_browser.js
+```
+
 细节见 [references/ingest.md](references/ingest.md)。脚本只做采集与转写，取舍和提炼仍由你完成。
 
 ## 不做什么

@@ -17,6 +17,19 @@
 python3 scripts/ingest.py "<url>" --out-dir /tmp/learn-cache
 ```
 
+### 浏览器登录态（推荐，B 站）
+
+不导出 cookie，直接借用已登录的 ego-browser 会话取字幕：
+
+```bash
+printf '{"url":"<url>","out":"/tmp/learn-cache/<id>.json"}' > /tmp/coursecraft-job.json
+ego-browser nodejs < scripts/bili_subtitles_browser.js
+```
+
+输出 `{"status":"ok","segments":N}` 即成功；`not_logged_in` 说明浏览器会话没登录；`no_subtitles` 说明这个视频确实没有 AI 字幕，换一个。
+
+实测（2026-12）：带登录态时 B 站 AI 字幕基本都有，1–2 秒返回，不下载任何媒体。
+
 常用参数：
 
 - `--language zh`：指定语言，默认自动。
